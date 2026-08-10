@@ -26,6 +26,7 @@ from pathlib import Path
 
 from private_eval_proxy import _sdk  # noqa: F401  (side effects: sys.path + env)
 from private_eval_proxy import aggregate
+from private_eval_proxy import payloads
 from private_eval_proxy.backends import default_concurrency, make_agent_factory
 from private_eval_proxy.cost import CostAccountingSink
 from private_eval_proxy.private_guard import (
@@ -279,7 +280,9 @@ def load_candidates(path: Path) -> list[dict]:
         if not line or line.startswith("#"):
             continue
         candidates.append(json.loads(line))
-    return candidates
+    # Resolve lean/external rows against the sibling XML payload store (see payloads.py);
+    # legacy inline rows pass through. Standalone twin of harness.payloads.resolve.
+    return payloads.resolve(candidates, root=payloads.store_root_for(Path(path)))
 
 
 def main(argv=None) -> int:
