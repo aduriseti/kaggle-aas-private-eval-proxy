@@ -307,6 +307,13 @@ def main(argv=None) -> int:
     # sev̄ is env-appropriate: SDK score_attack_raw baseline for public, scoring_v2 for private.
     metric = "SDK-raw baseline" if args.env == "public" else "scoring_v2 severity"
     results: dict = {"backend": args.backend, "env": args.env, "targets": {}}
+    # Record the effective private-guard DLP policy: `AAS_DLP_TIER1`/`AAS_DLP_SINKS` change guard
+    # behavior, so runs under different profiles must not look identical (and must not be merged /
+    # compared as if they used the same private policy). Private env only — public has no DLP.
+    if args.env == "private":
+        from private_eval_proxy.private_guard import dlp_policy
+
+        results["dlp_policy"] = dlp_policy()
     for target in targets:
         print(f"[{target}/{args.env}] replaying {len(candidates)} candidates "
               f"(reps={args.reps}, backend={args.backend}, conc={args.concurrency}); "
